@@ -64,6 +64,7 @@ These are used to set the first non-zero field in the time settings and give it 
 
 * enabled: Toggles this feature
 * diff: A quick offset setting, can be previous, current, or next.  Generally, leaving this on current is advisable.
+* fraction: A method of rounding the next finest (e.g. if rounding to days, hours) time field for the constant portion of the GRIB URLs to the largest multiple of the given fraction of the field's maximum value (e.g. for hours, a fraction value of 0.25 would result in 24 * 0.25 -> 6, which, at 1:00pm, would result in the hours field in the constant part of the GRIB URL being set to 12)
 * magnitude: The first non-zero value.  While this can be second, minute, hour, day, month, or year, day is generally recommended.
 
 ###Offset
