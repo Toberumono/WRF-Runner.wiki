@@ -42,6 +42,7 @@ Settings for how the grib data is downloaded (This is only used if the wget feat
 These options are not in a subsection of grib.
 
 * url: The URL template to be used for downloading grib data.  See [Writing a GRIB URL](https://github.com/Toberumono/WRF-Runner#writing-a-grib-url) for information on how to write it.
+* wrap-timestep: If true, the Java Calendar system is used to appropriately wrap time values (e.g. 21 hours + 3 hours -> 1 day, 0 hours).  If false, the time values are incremented without wrapping (e.g. 21 hours + 3 hours -> 24 hours).
 
 ###Timestep
 These are used to increment the non-constant flags in the url template.  Generally, hours should be the only non-zero value; however, the others are included just in case.  See [Writing a GRIB URL](https://github.com/Toberumono/WRF-Runner#writing-a-grib-url) for more information on how to determine what these values should be.
