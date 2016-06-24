@@ -1,86 +1,126 @@
-This page is contains a fairly exhaustive description of the variables available in the configuration.json file.
+# Overview
+The configuration file is a [JSON](https://en.wikipedia.org/wiki/JSON) file that is broken down into four primary sections:
+- [General](#general) - Contains information used across the system
+- [Module](#module) - Contains static information that describes how to access each Module
+- [Path](#path) - Contains the source Path for each module
+- [Timing](#timing) - Contains the global timing information and timing information for each Module
 
-##General
-###Features
-These toggles enable or disable steps within the script.  The default script contains three steps:
+## Definitions
+In order to avoid some confusion, the following terms will be used throughout this and other related pages.
 
-1. wget
-2. wps
-3. wrf
+* Simulation: The program as a whole
+* Field: A named value within the configuration file
+* Module: A sub-unit of the simulation that defines the logic needed to run a step of the simulation (i.e. WPS and WRF)
 
-For most setups, all three must be enabled for a successful run.<br>
-If you are using a script with additional steps, then you can add a value with the key equal to the name given to the step in the code.  If a step's name is not in the list, it is assumed to be enabled.
+## Conventions
+### Required
+1. All keys in the configuration file are lowercase, and use '-' instead of ' '.
+  * This includes the names of Modules
+2. Strings that represent formulae start with an '='.
+  * In order to have a non-formula String start with an '=', start the String with '\\=' in the configuration file - it will automatically be converted
 
-###Parallel
-These options control how the WRF step is called with respect to parallelization support.
+### Recommended
+1. All paths should be absolute paths wherever possible.
+  * An absolute path is one that starts at the root of the filesystem
 
-* is-dmpar: This tells the script whether WRF was set up with DMPAR mode.  This is effectively the toggle for all parallel components.
-* boot-lam: True indicates that the mpich call should include the boot flag.  This should only be used on personal machines that will not have another mpich process running on them.
-  + Note: MPICH2 appears to no-longer use this flag.  This option is now kept purely for backwards-compatibility and defaults to false.
-* processors: The number of processors to allow WRF to use.  If you intend to continue using the computer on which you are running the simulation while the simulation is in progress, leave your system at least 2 processors.
+## Structural Properties
 
-###Common
-These options are not in a subsection of general.  They affect all aspects of the script; however, they do not have any better location in the configuration file.  Therefore, they are collected here.
+1. Other than [General](#general), every section has subsections with the same name as one of the modules. This is to facilitate both user-readable organization and data accessibility.
+2. Each module can have its own named section in the root of the configuration file.
+  * The [GRIB Module](https://github.com/Toberumono/WRF-Runner/wiki/Grib-Module) is the only one that uses this feature at this time.
+3. There is a very flexible formula system built into the program as of version 4.0.0 - See the [Configuration Formula System](https://github.com/Toberumono/WRF-Runner/wiki/Configuration-Formula-System) page for details.  The important points to note if you aren't using formulae are:
+  * String values that start with '=' will be considered to be formulae.
+  * String values that start with "\\=" will be considered to be strings that start with the '=' character.
+4. Every field has an expected type. In practice, this means that the field's value in the configuration file must be either an explicitly-defined value of that type or a formula that returns a value of that type.
+  * The expected type of a field is listed in parentheses after its default value.
+  * If a field can have values of multiple types, all of the field's valid types will be listed.
+  * If a type is a List, the type of value within the list will be bracketed by '<' and '>' after List (i.e. a List of numbers would be List<Number> and a List of strings would be List<String>).
+  * Some types are JSON objects with particular fields.  These will be listed by name and as a link to their description in the [Custom Types](https://github.com/Toberumono/WRF-Runner/wiki/Custom-Types) page.
+5. The version in which a field was introduced is listed in parentheses after the field's expected type.
+6. If a field is not found in the configuration file, the program will automatically use its default value.
+  * The default value of each field is listed at the end of its description.
+    * A default value of '[]' indicates that the default value is an empty List.
+  * If the field does not have a default value, *required* will be listed at the end of its description instead.
+7. All paths are expected to be either absolute paths or paths relative to the directory from which the simulation is being run. It is *highly* recommended to use absolute paths.
 
-* cleanup: True indicates that the script will call the CleanupFunction provided with each step.  This, for instance, automatically deletes the files downloaded in the wget step and the temporary files created in the wps step when they are no longer needed.
-* keep-logs: True indicates that the script should move log files out of the working directories.  This is generally only useful in debugging.
-* always-suffix: True indicates that the script should add "+1" to simulation folder names.  This is generally only useful if you expect to have multiple simulations with the same start times.
-* max-kept-outputs: The maximum number of completed simulations to keep around (well, the data from them, anyway).  A value of less than 1 disables automatic deletion.
-* working-directory: The path to the directory in which simulation data will be created and stored in.  This directory must *only* include timestamped simulation output directories.  In other words, it must either not exist or be empty when the automation script is first run.
+# Primary Sections
 
-##Paths
-These are absolute paths to the executable directories by the steps loaded in the program.  Every step that needs to have some executables linked into the working directory *must* have a value here.
-The default values are:
+## Version
+Although not technically a section, it is a root value of the configuration file.  It is used to track what changes need to be made to a configuration file in order to use it with the currently running simulation. (default: "1.0.0"; type: String; version: 4.0.0)
 
-* wrf: The path to the WRF *root* directory.
-* wps: The path to the WPS *root* directory.
+## General
+The General section is used for defining information used across the entire simulation.  These values are meant to be modified by end-users, although doing so is not generally necessary.
 
-##Grib
-Settings for how the grib data is downloaded (This is only used if the wget feature is enabled)
+### Fields
+These fields are not in a subsection of [General](#general).
 
-###Common
-These options are not in a subsection of grib.
+* cleanup: Whether files that are no longer being used by the simulation should be deleted.  The deletion is implemented within each Module. (default: *true*; type: boolean; version: 2.1.5)
+* working-directory: The path to the directory in which simulation data will be created and stored in. (*required*; type: String; version: 2.1.5)
+  * This directory must *only* include timestamped simulation output directories. Thus, it must either not exist or be empty when the automation script is first run.
+* keep-logs: True indicates that the script should move log files out of the working directories. This is generally only useful in debugging. (default: *false*; type: boolean; version: 1.6.1)
+* always-suffix: True indicates that the script should add "+1" to simulation folder names. This is generally only useful if you expect to regularly have multiple simulations with the same start times. (default: *false*; type: boolean; version: 1.7.0)
+* max-kept-outputs: The maximum number of completed simulations to keep around (well, the data from them, anyway). A value of less than 1 disables automatic deletion. (default: *15*; type: integer; version: 1.4.0)
+* logging-level: The lowest level (as defined in [Java's Logging API](https://docs.oracle.com/javase/8/docs/api/java/util/logging/Level.html)) of messages to display while running. (default: "info"; type: String, integer; version: 4.0.0)
+  * Valid String values are: "finest", "finer", "fine", "config", "info", "warning", "severe"
+  * Valid integer values are: all valid integer values in Java
+  * All values are internally converted to uppercase before being processed, so capitalization does not matter for these values.
+* serial-module-execution: True indicates that only one Modules may be executed at a time. (default: *false*; type: boolean; version: 5.1.0)
+  * Setting this to *true* is recommended for systems with fewer than 4 processors.
+* use-computed-times: If true, the times are computed at runtime using the values in the [Timing](#timing) section.  Otherwise, they are statically copied from the namelist files. (default: *true*; type: boolean; version: 5.3.2)
 
-* url: The URL template to be used for downloading grib data.  See [Writing a GRIB URL](https://github.com/Toberumono/WRF-Runner#writing-a-grib-url) for information on how to write it.
-* wrap-timestep: If true, the Java Calendar system is used to appropriately wrap time values (e.g. 21 hours + 3 hours -> 1 day, 0 hours).  If false, the time values are incremented without wrapping (e.g. 21 hours + 3 hours -> 24 hours).
 
-###Timestep
-These are used to increment the non-constant flags in the url template.  Generally, hours should be the only non-zero value; however, the others are included just in case.  See [Writing a GRIB URL](https://github.com/Toberumono/WRF-Runner#writing-a-grib-url) for more information on how to determine what these values should be.
+## Module
+The Module section is used for defining information about Modules that is not intended to be changed by end-users. All of the fields in the Module section are actually fields within subsections named after the Module that they describe. The information in this section, other than the 'enabled' field, is not meant to be modified by end-users.
 
-* days: Number of days to step forward per timestep.
-* hours: Number of hours to step forward per timestep.
-* minutes: Number of minutes to step forward per timestep.
-* seconds: Number of seconds to step forward per timestep.
+### Fields
+* enabled: True indicates that the Module should be executed. (default: *true*; type: boolean; version: 4.0.0)
+ * Modules are always loaded - this *only* controls whether the Module is executed
+* class: The fully-qualified name of the Java class that defines the Module's logic (*required*; type: String; version: 4.0.0)
+* namelist: The relative path to the Module's namelist file from the Module's source directory. (default: none; type: String; version: 4.0.0)
+* dependencies: A list of Modules that must be completed before the Module can be run.  (default: []; type: String, List<String>; version: 4.0.0)
 
-##Timing
-Settings for calculating the appropriate start and end times of the simulation.
+## Timing
+The Timing section is used for defining how the start and end times of the Simulation and its Modules will be computed. Like the [Module](#module) section, all of the fields in this section are in subsections named after the Module that they describe. Unlike in the [Module](#module) section, there is also a subsection named, "global".  Instead of having default values, any unspecified fields inherit their values from those defined in "global". If **use-computed-times** in [General](#general) is *false*, this section is ignored.
 
-###Common
-These options are not in a subsection of timing.
+### Structural Properties
+1. Every subsection in Timing is an object that conforms to the specifications of the [Timing](https://github.com/Toberumono/WRF-Runner/wiki/Custom-Types#timing) custom type.
+2. There is a single required subsection, "global". Instead of defaults, the values of undefined fields in the other subsections are inherited from "global".
+3. The "grib" subsection is a special case. See the information in the [GRIB Module's](https://github.com/Toberumono/WRF-Runner/wiki/Grib-Module) page for more information.
 
-* use-computed-times: If true, then the times are computed at runtime using the values in this section.  Otherwise, they are statically copied from the namelist files.
+### Fields
+Every subsection of the [Timing](#timing) section conforms to the specifications of the [Timing](https://github.com/Toberumono/WRF-Runner/wiki/Custom-Types#timing) custom type.  In order to avoid cluttering this page, the descriptions of each field will be linked to their relevant type on the [Custom Types](https://github.com/Toberumono/WRF-Runner/wiki/Custom-Types) page.
 
-###Rounding
-These are used to set the first non-zero field in the time settings and give it a simple offset.
+* duration: The [Duration](https://github.com/Toberumono/WRF-Runner/wiki/Custom-Types#duration) of the Simulation.
+* offset: The [Offset](https://github.com/Toberumono/WRF-Runner/wiki/Custom-Types#offset) from the rounded start time of the Simulation.
+* rounding: The method by which the start time of the Simulation is [Rounded](https://github.com/Toberumono/WRF-Runner/wiki/Custom-Types#round).
+* clear: A convenience field for automatically setting all of the timing fields finer than the given one to 0. [Clear](https://github.com/Toberumono/WRF-Runner/wiki/Custom-Types#duration)
 
-* enabled: Toggles this feature
-* diff: A quick offset setting, can be previous, current, or next.  Generally, leaving this on current is advisable.
-* fraction: A method of rounding the next finest (e.g. if rounding to days, hours) time field for the constant portion of the GRIB URLs to the largest multiple of the given fraction of the field's maximum value (e.g. for hours, a fraction value of 0.25 would result in 24 * 0.25 -> 6, which, at 1:00pm, would result in the hours field in the constant part of the GRIB URL being set to 12)
-* magnitude: The first non-zero value.  While this can be second, minute, hour, day, month, or year, day is generally recommended.
 
-###Offset
-These are used to fine-tune the start time of the simulation.  These values *can* be negative.
+# Module Sections
 
-* enabled: Toggles this feature
-* days: Number of days to shift the start time by.  This field's magnitude should generally never exceed 2.
-* hours: Number of hours to shift the start time by.  This field's magnitude should generally never exceed 48.
-* minutes: While it is possible to set an offset with minutes, this is highly inadvisable and will cause the simulation to fail with the default dataset.
-* seconds: While it is possible to set an offset with seconds, this is highly inadvisable and will cause the simulation to fail with the default dataset.
+## GRIB
+Configuration information for the GRIB data downloading Module.  More details on the Module's workings are available on the [GRIB Module's page](https://github.com/Toberumono/WRF-Runner/wiki/Grib-Module).
 
-###Duration
-These are used to control the duration of the simulation.  If this subsection is not in the configuration file, it will be populated using the values in the WRF namelist file.
+### Common
 
-* days: Number of days over which the simulation will be run
-* hours: Number of hours over which the simulation will be run
-* minutes: Number of minutes over which the simulation will be run
-* seconds: Number of seconds over which the simulation will be run
+* url: The URL template to be used for downloading grib data.  See [Writing a GRIB URL](https://github.com/Toberumono/WRF-Runner/wiki/Grib-Module#writing-a-grib-url) for information on how to write it.
+
+### Timestep
+These are used to increment the non-constant flags in the url template.  Generally, hours should be the only non-zero value; however, the others are included just in case.  See [Writing a GRIB URL](https://github.com/Toberumono/WRF-Runner/wiki/Grib-Module#writing-a-grib-url) for more information on how to determine what these values should be.
+
+* wrap: If true, the Java Calendar system is used to appropriately wrap time values (e.g. 21 hours + 3 hours -> 1 day, 0 hours).  If false, the time values are incremented without wrapping (e.g. 21 hours + 3 hours -> 24 hours).
+* days: Number of days to step forward per file.
+* hours: Number of hours to step forward per file.
+* minutes: Number of minutes to step forward per file.
+* seconds: Number of seconds to step forward per file.
+
+## WRF
+Configuration for the Module that runs the WRF processes (real.exe and wrf.exe).  It currently has a single subsection, Parallel, which controls the parallelization of the Module.
+
+### Parallel
+These options control how the WRF step is called with respect to parallelization support. The options other than **is-dmpar** are only required if **is-dmpar** is *true*.
+
+* is-dmpar: This tells the script whether WRF was set up with DMPAR mode.  This is effectively the toggle for all parallel components. (*required*; type: boolean; version: 5.2.0)
+* boot-lam: True indicates that the mpich call should include the boot flag.  This should only be used on personal machines that will not have another mpich process running on them. (default: *false*; type: boolean; version: 5.2.0)
+  + Note: MPICH2 appears to no-longer use this flag.  This option is now kept purely for backwards-compatibility and defaults to *false*.
+* processors: The number of processors to allow WRF to use.  If you intend to continue using the computer on which you are running the simulation while the simulation is in progress, leave your system at least 2 processors. (*required*; type: integer; version: 5.2.0)
