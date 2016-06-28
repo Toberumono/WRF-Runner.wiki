@@ -14,7 +14,10 @@ The root of the inheritance hierarchy is the 'global' subsection of the 'timing'
 ## Common Properties
 1. The disabled type is a mode shared by all of the timing-related custom types.  This mode is essentially a passthrough, and is only used when the field is not defined in 'global' and the Module-specific subsection.
 2. The 'type' field is used to set the subtype of the timing-related custom type. The different subtypes can have different fields and processing methods, although the majority of the timing-related custom types only have one subtype.
-3. Every timing-related custom type (except for [Timing](#timing)) has a list type.  This allows for any field within [Timing](#timing) to be declared as a list of fields of that type.
+3. Every timing-related custom type (except for [Timing](#timing)) has an implicit list type.  This allows for any field within [Timing](#timing) to be declared as a list of fields of that type.
+4. For values that refer to a particular [Calendar](https://docs.oracle.com/javase/8/docs/api/java/util/Calendar.html) field, valid values are:<br>"milliseconds", "seconds", "minutes", "hours", "days", "months", "years"
+  * These are listed in decreasing fineness order.
+  * These values will be listed as having the type, *calendar-field*.
 
 ## Timing
 This is the collection type for the Timing-related custom types.
@@ -27,7 +30,16 @@ This is the collection type for the Timing-related custom types.
 * round: Determines how the Simulation's base time will be rounded after [Clear](#clear) has been applied. (default: *disabled*; type: [Round](#round), List<[Round](#round)>; version: 4.0.0)
 
 ## Clear
-Documentation of this feature is in progress.
+These are used as a convenience method to quickly round time fields finer than the given field to zero prior to the base value being stored.  This is useful primarily for simplifying timestamps and other preparatory processes.
+
+### Implementations
+
+#### Standard
+This implements simple round-to-zero logic.  All [Calendar](https://docs.oracle.com/javase/8/docs/api/java/util/Calendar.html) values finer than the one given in the **keep** field are set to their minimum logical value according to the [Calendar](https://docs.oracle.com/javase/8/docs/api/java/util/Calendar.html) implementation.
+
+##### Fields
+* keep: Determines the finest time field to *not* round to its minimum value. (*required*; type: *calendar-field*; version: 4.0.0)
+  * The minimum value is typically 0.
 
 ## Duration
 Documentation of this feature is in progress.
