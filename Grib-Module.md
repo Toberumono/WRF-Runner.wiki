@@ -38,7 +38,8 @@ Replace these with the same syntax that Java uses, but with the following modifi
 2. Differences:
   1. For this source, the date on the folder is constant for all of the data files used in a run.
   2. However, the timestamp towards the end, "awip3d00" changes to "awip3d03" for the second file.
-  3. Because this is the hour, we know that we will need to set the hour field in the grib->timestep subsection to 3, and all of the other fields to 0
+  3. Because this is the hour, we know that we will need to set the hour field in the<br>
+grib->timestep subsection to 3, and all of the other fields to 0
 3. Change the parts of the URL that don't change within the run:
   1. "nam.20150805" becomes "nam.%tY%tm%td"
 4. The URL after the first set of changes:
