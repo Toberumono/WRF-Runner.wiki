@@ -9,9 +9,8 @@ If the GRIB Module's timing subsection is not divided into two parts, it is assu
 # Writing a GRIB URL
 ## Instructions
 
-1. Copy the URL for a *specific* data file of the type that you will be using in your simulation.
-2. Paste it into the configuration.json file (or anywhere really, but you will have to paste it in there eventually, so why wait?)
-2. Copy the URL for *another specific* data file and compare it to the first one.
+1. Copy the URL for a *specific* data file of the type that you will be using in your simulation into an empty text file.
+2. Copy the URL for *another specific* data file into the same text file as the first and compare it to the first one.
 3. Within the URL there will be values that change day to day, but won't change during a run of your simulation.
 4. Replace these numbers with Java's [Date/Time formatter syntax](http://docs.oracle.com/javase/8/docs/api/java/util/Formatter.html#dt).  A few common suffixes are listed here.
   - Y: current year (with at least 4 digits)
@@ -25,6 +24,8 @@ If the GRIB Module's timing subsection is not divided into two parts, it is assu
   - For minutes without padding, use i
   - For seconds without padding, use s
 7. Edit the grib->timestep subsection with the appropriate values so that the %iX values will update in sync with the values in your source.
+8. Determine whether the values in the timestamp for specific files in a simulation wrap around (i.e. do the timestamps that change within the simulation read 0 days, 27 hours or 1 day, 3 hours?)
+  * If the values wrap, set grib->timestep->wrap to *true*, otherwise, set grib->timestep->wrap to *false*.
 7. Save the configuration - that's it.
 
 ## Example
@@ -46,4 +47,6 @@ If the GRIB Module's timing subsection is not divided into two parts, it is assu
 6. The final URL:
   1. http://www.ftp.ncep.noaa.gov/data/nccf/com/nam/prod/nam.%tY%tm%td/nam.t00z.awip3d%iH.tm00.grib2
 7. Set the values in grib->timestep as described in step 2.
+8. After checking the files for the simulation, we find that the hours field does not wrap, so we set grib->timestep->wrap to *false*.
+  * Based on this URL: http://www.ftp.ncep.noaa.gov/data/nccf/com/nam/prod/nam.20150806/nam.t00z.awip3d03.tm27.grib2
 8. That's it.
