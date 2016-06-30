@@ -11,22 +11,23 @@ If the GRIB Module's timing subsection is not divided into two parts, it is assu
 
 1. Copy the URL for a *specific* data file of the type that you will be using in your simulation into an empty text file.
 2. Copy the URL for *another specific* data file into the same text file as the first and compare it to the first one.
-3. Within the URL there will be values that change day to day, but won't change during a run of your simulation.
-4. Replace these numbers with Java's [Date/Time formatter syntax](http://docs.oracle.com/javase/8/docs/api/java/util/Formatter.html#dt).  A few common suffixes are listed here.
+3. Within the URL there will be values that change day to day, but won't change during a run of your simulation.<br>
+Replace these numbers with Java's [Date/Time formatter syntax](http://docs.oracle.com/javase/8/docs/api/java/util/Formatter.html#dt).  A few common suffixes are listed here.
   - Y: current year (with at least 4 digits)
   - y: last two digits of the year
   - m: current month (with padding)
   - d: current day (with padding)
   - H: hour of the day (24-hour clock, with padding)
-5. There will also be values that change during your simulation. (e.g. the timestamp for the specific hour of a file)
-6. Replace these with the same syntax that Java uses, but with the following modifications:
+4. There will also be values that change during your simulation. (e.g. the timestamp for the specific hour of a file)<br>
+Replace these with the same syntax that Java uses, but with the following modifications:
   - Instead of %t, use %i. e.g. %tH would become %iH
   - For minutes without padding, use i
   - For seconds without padding, use s
-7. Edit the grib->timestep subsection with the appropriate values so that the %iX values will update in sync with the values in your source.
-8. Determine whether the values in the timestamp for specific files in a simulation wrap around (i.e. do the timestamps that change within the simulation read 0 days, 27 hours or 1 day, 3 hours?)
+5. Replace the URL in grib->url with the URL produced from the changes in steps 3 and 4.
+6. Edit the grib->timestep subsection with the appropriate values so that the %iX values will update in sync with the values in your source.
+7. Determine whether the values in the timestamp for specific files in a simulation wrap around (i.e. do the timestamps that change within the simulation read 0 days, 27 hours or 1 day, 3 hours?)
   * If the values wrap, set grib->timestep->wrap to *true*, otherwise, set grib->timestep->wrap to *false*.
-7. Save the configuration - that's it.
+8. Save the configuration - that's it.
 
 ## Example
 
