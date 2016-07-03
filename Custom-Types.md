@@ -42,7 +42,18 @@ This implements simple round-to-zero logic.  All [Calendar](https://docs.oracle.
   * The minimum value is typically 0.
 
 ## Duration
-Documentation of this feature is in progress.
+These are used to specify for how long the Simulation is to be run.
+
+### Implementations
+
+#### Standard
+This implements simple wrapped addition logic. All values are integers; however, they do not need to fit within the [Calendar's](https://docs.oracle.com/javase/8/docs/api/java/util/Calendar.html) ranges for them (hours = 32 and days = 1, hours = 8 are equivalent).
+
+##### Fields
+* days: The number of days for which the Simulation is to be run. (default: *0*; type: *Integer*; version: 4.0.0)
+* hours: The number of hours for which the Simulation is to be run. (default: *0*; type: *Integer*; version: 4.0.0)
+* minutes: The number of minutes for which the Simulation is to be run. (default: *0*; type: *Integer*; version: 4.0.0)
+* seconds: The number of seconds for which the Simulation is to be run. (default: *0*; type: *Integer*; version: 4.0.0)
 
 ## Offset
 Documentation of this feature is in progress.
