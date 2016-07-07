@@ -23,6 +23,7 @@ Replace these with the same syntax that Java uses, but with the following modifi
   - Instead of %t, use %i. e.g. %tH would become %iH
   - For minutes without padding, use i
   - For seconds without padding, use s
+  - For milliseconds without padding, use q
 5. Replace the URL in grib->url with the URL produced from the changes in steps 3 and 4.
 6. Edit the grib->timestep subsection with the appropriate values so that the %iX values will update in sync with the values in your source.
 7. Determine whether the values in the timestamp for specific files in a simulation wrap around (i.e. do the timestamps that change within the simulation read 0 days, 27 hours or 1 day, 3 hours?)
